@@ -27,7 +27,29 @@ pipeline {
       }
     }
 
-    stage('2. Build da Imagem') {
+    stage('2. Cobertura de Código') {
+      steps {
+        dir('projeto') {
+          sh '''
+            node --test --experimental-test-coverage \
+              --test-coverage-lines=80 \
+              --test-coverage-functions=80 \
+              --test-coverage-branches=80 \
+              --test-coverage-exclude='tests/**' \
+              --test-reporter=spec --test-reporter-destination=stdout \
+              --test-reporter=lcov --test-reporter-destination=lcov.info \
+              tests/*.test.js
+          '''
+        }
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'projeto/lcov.info', allowEmptyArchive: true
+        }
+      }
+    }
+
+    stage('3. Build da Imagem') {
       steps {
         dir('projeto') {
           sh """
@@ -40,7 +62,7 @@ pipeline {
       }
     }
 
-    stage('3. Deploy em Produção') {
+    stage('4. Deploy em Produção') {
       steps {
         sh """
           set -e
