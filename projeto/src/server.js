@@ -60,11 +60,13 @@ function createServer() {
   });
 }
 
+/* node:coverage disable */
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
   createServer().listen(port, '0.0.0.0', () => {
     console.log(`Aplicação v${APP_VERSION} (build #${APP_BUILD}) rodando na porta ${port}`);
   });
 }
+/* node:coverage enable */
 
 module.exports = { createServer };
